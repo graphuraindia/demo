@@ -1,0 +1,1742 @@
+Discover
+Topics
+For You
+Top
+Tech & Science
+Finance
+Arts & Culture
+Sports
+Entertainment
+Home
+Discover
+Spaces
+Account
+
+Upgrade
+Install
+i want to create a form in html and deploy on github. But data will be receive on google sheet
+
+i want to create a form in html and deploy on github. But data will be receive on google sheet
+How To Send Data From Website Form to Google Sheet - YouTube trailer
+How To Send Data From Website Form to Google Sheet - YouTube
+Data Entry using HTML Form #googlesheets #appsscript #dataentry trailer
+Data Entry using HTML Form #googlesheets #appsscript #dataentry
+How to Host a Website On Github Pages trailer
+How to Host a Website On Github Pages
+
+To create an HTML form, deploy it on GitHub, and have the data sent directly to a Google Sheet, you just need to follow these steps:
+
+1. Create Your HTML Form
+Write a simple HTML form. For example:
+
+xml
+<form id="sheetdb-form" action="YOUR_API_URL" method="post">
+  <input name="Name" type="text" placeholder="Name" required>
+  <input name="Email" type="email" placeholder="Email" required>
+  <button type="submit">Send</button>
+</form>
+Replace YOUR_API_URL with the actual endpoint you’ll generate using Google Sheets/App Script or a service like SheetDB.
+
+2. Send Data to Google Sheets
+Method A: Google Apps Script Web App
+Create a new Google Sheet
+
+Go to Extensions → Apps Script
+
+Write a script to accept POST requests and save data to the sheet. Example scripts can be found in GitHub repos such as:
+
+HTML Form to Google Sheets (step-by-step guide)
+
+Tutorial with sample code
+
+Typical process:
+
+Deploy as Web App allowing access to "Anyone" (not just yourself)
+
+You’ll get a Web App URL; use this URL as your form action
+
+Example JS for AJAX submit:
+
+javascript
+document.getElementById('sheetdb-form').addEventListener('submit', e => {
+  e.preventDefault();
+  fetch(e.target.action, {
+    method: "POST",
+    body: new FormData(e.target),
+  })
+  .then(response => response.json())
+  .then(result => alert("Form submitted!"));
+});
+Method B: Third Party API tool (Like SheetDB)
+Use a service like SheetDB to connect your Google Sheet and generate an API endpoint.
+
+Set your form’s action to the URL given by SheetDB and use POST method.
+
+3. Deploy to GitHub Pages
+Create a GitHub repository
+
+Put your HTML, CSS, JS files in it. Make sure your main file is named index.html
+
+Push it to GitHub. In repo Settings, enable GitHub Pages and choose your branch (usually main)
+
+Your site will be live at https://<your-username>.github.io/<repo>/
+
+4. Test Form Submission
+Go to your GitHub Pages site and submit the form.
+
+Confirm the data appears in your Google Sheet.
+
+References for Step-by-Step Guides & Sample Code
+HTML Form to Google Sheets (GitHub repo)
+
+HTML Form to Google Sheets (video tutorial)
+
+SheetDB integration and sample JS
+
+This method requires no paid backend and is widely used for simple data collection. Let me know if you need a working sample HTML file, complete Apps Script code, or step-by-step instructions for any part.
+
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <title>Application Form</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="format-detection" content="telephone=no">
+  
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.1/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --primary-green: #10b981;
+      --primary-green-dark: #059669;
+      --primary-green-light: #34d399;
+      --secondary-green: #6ee7b7;
+      --accent-green: #a7f3d0;
+      --success-green: #065f46;
+      --bg-green: #ecfdf5;
+      --border-green: #d1fae5;
+      --text-dark: #1f2937;
+      --text-muted: #6b7280;
+      --text-light: #9ca3af;
+      --white: #ffffff;
+      --shadow-light: rgba(16, 185, 129, 0.1);
+      --shadow-medium: rgba(16, 185, 129, 0.2);
+      --gradient-primary: linear-gradient(135deg, var(--primary-green) 0%, var(--primary-green-dark) 100%);
+      --gradient-bg: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
+    }
+    
+    * {
+      box-sizing: border-box;
+    }
+    
+    body {
+      background: var(--gradient-bg);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text-dark);
+      line-height: 1.6;
+      min-height: 100vh;
+      position: relative;
+    }
+    
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: 
+        radial-gradient(circle at 20% 20%, rgba(16, 185, 129, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(52, 211, 153, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 50% 50%, rgba(167, 243, 208, 0.05) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: -1;
+    }
+    
+    .main-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem 1rem;
+      position: relative;
+      z-index: 1;
+    }
+    
+    .form-card {
+      background: var(--white);
+      border: 1px solid var(--border-green);
+      border-radius: 24px;
+      box-shadow: 
+        0 20px 25px -5px rgba(0, 0, 0, 0.1),
+        0 10px 10px -5px rgba(0, 0, 0, 0.04),
+        0 0 0 1px var(--shadow-light);
+      padding: 3rem;
+      margin-bottom: 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .form-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: var(--gradient-primary);
+    }
+    
+    .header-section {
+      text-align: center;
+      margin-bottom: 3rem;
+      position: relative;
+    }
+    
+    .form-title {
+      background: var(--gradient-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-weight: 700;
+      font-size: 2.5rem;
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.02em;
+    }
+    
+    .form-subtitle {
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      font-weight: 500;
+      margin-bottom: 0;
+    }
+    
+    .icon-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 80px;
+      height: 80px;
+      background: var(--gradient-primary);
+      border-radius: 50%;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 10px 25px var(--shadow-medium);
+    }
+    
+    .icon-badge i {
+      font-size: 2rem;
+      color: var(--white);
+    }
+    
+    .form-section {
+      margin-bottom: 2rem;
+    }
+    
+    .section-title {
+      color: var(--text-dark);
+      font-weight: 600;
+      font-size: 1.1rem;
+      margin-bottom: 1.5rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--accent-green);
+      position: relative;
+    }
+    
+    .section-title::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 60px;
+      height: 2px;
+      background: var(--primary-green);
+    }
+    
+    .form-label {
+      font-weight: 600;
+      color: var(--text-dark);
+      margin-bottom: 0.75rem;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .form-label i {
+      color: var(--primary-green);
+      font-size: 1rem;
+    }
+    
+    .form-control, .form-select {
+      border: 2px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 0.875rem 1.25rem;
+      font-size: 1rem;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      background-color: var(--white);
+      color: var(--text-dark);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+    
+    .form-control:focus, .form-select:focus {
+      border-color: var(--primary-green);
+      box-shadow: 
+        0 0 0 3px var(--shadow-light),
+        0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      background-color: var(--white);
+      transform: translateY(-1px);
+    }
+    
+    .form-control.is-invalid, .form-select.is-invalid {
+      border-color: #ef4444;
+      background-color: #fef2f2;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+    }
+    
+    .form-control.is-valid, .form-select.is-valid {
+      border-color: var(--primary-green);
+      background-color: var(--bg-green);
+      box-shadow: 0 0 0 3px var(--shadow-light);
+    }
+    
+    .input-group-text {
+      background: var(--accent-green);
+      border: 2px solid #e5e7eb;
+      border-right: none;
+      color: var(--success-green);
+      font-weight: 600;
+      border-radius: 12px 0 0 12px;
+    }
+    
+    .input-group .form-control {
+      border-left: none;
+      border-radius: 0 12px 12px 0;
+    }
+    
+    .input-group:focus-within .input-group-text {
+      border-color: var(--primary-green);
+      background: var(--secondary-green);
+    }
+    
+    .btn-primary {
+      background: var(--gradient-primary);
+      border: none;
+      border-radius: 16px;
+      padding: 1rem 3rem;
+      font-weight: 700;
+      font-size: 1.1rem;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      box-shadow: 
+        0 10px 15px -3px var(--shadow-medium),
+        0 4px 6px -2px var(--shadow-light);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .btn-primary::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: left 0.5s ease;
+    }
+    
+    .btn-primary:hover {
+      background: linear-gradient(135deg, var(--primary-green-dark) 0%, #047857 100%);
+      transform: translateY(-2px);
+      box-shadow: 
+        0 20px 25px -5px var(--shadow-medium),
+        0 10px 10px -5px var(--shadow-light);
+    }
+    
+    .btn-primary:hover::before {
+      left: 100%;
+    }
+    
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+    
+    .btn-primary:disabled {
+      background: var(--text-light);
+      transform: none;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+    
+    .alert {
+      border: none;
+      border-radius: 16px;
+      font-weight: 500;
+      margin-top: 2rem;
+      padding: 1.25rem 1.5rem;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+    
+    .alert-success {
+      background: var(--bg-green);
+      color: var(--success-green);
+      border-left: 4px solid var(--primary-green);
+    }
+    
+    .alert-danger {
+      background: #fef2f2;
+      color: #991b1b;
+      border-left: 4px solid #ef4444;
+    }
+    
+    .required-asterisk {
+      color: #ef4444;
+      margin-left: 2px;
+      font-weight: 600;
+    }
+    
+    .spinner-border-sm {
+      width: 1.2rem;
+      height: 1.2rem;
+      margin-right: 0.5rem;
+      border-width: 2px;
+    }
+    
+    .invalid-feedback {
+      font-weight: 500;
+      font-size: 0.875rem;
+      margin-top: 0.5rem;
+    }
+    
+    .valid-feedback {
+      color: var(--success-green);
+      font-weight: 500;
+      font-size: 0.875rem;
+      margin-top: 0.5rem;
+    }
+    
+    .loading-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(255, 255, 255, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 24px;
+      z-index: 1000;
+    }
+    
+    .loading-spinner {
+      width: 50px;
+      height: 50px;
+      border: 4px solid var(--accent-green);
+      border-top: 4px solid var(--primary-green);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    .form-submitted {
+      animation: formSuccess 0.6s ease-out forwards;
+    }
+    
+    @keyframes formSuccess {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.02); }
+      100% { transform: scale(1); }
+    }
+    
+    @media (max-width: 768px) {
+      .main-container {
+        padding: 1rem 0.75rem;
+      }
+      
+      .form-card {
+        padding: 2rem 1.5rem;
+        border-radius: 20px;
+        margin-bottom: 1rem;
+      }
+      
+      .form-title {
+        font-size: 2rem;
+      }
+      
+      .form-subtitle {
+        font-size: 1rem;
+      }
+      
+      .icon-badge {
+        width: 60px;
+        height: 60px;
+        margin-bottom: 1rem;
+      }
+      
+      .icon-badge i {
+        font-size: 1.5rem;
+      }
+      
+      .btn-primary {
+        padding: 0.875rem 2rem;
+        font-size: 1rem;
+        width: 100%;
+      }
+      
+      .form-control, .form-select {
+        padding: 0.75rem 1rem;
+        font-size: 1rem;
+      }
+      
+      .section-title {
+        font-size: 1rem;
+      }
+    }
+    
+    @media (max-width: 576px) {
+      .form-card {
+        padding: 1.5rem 1rem;
+        border-radius: 16px;
+      }
+      
+      .form-title {
+        font-size: 1.75rem;
+      }
+      
+      .header-section {
+        margin-bottom: 2rem;
+      }
+      
+      .icon-badge {
+        width: 50px;
+        height: 50px;
+      }
+      
+      .icon-badge i {
+        font-size: 1.25rem;
+      }
+    }
+    
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+    
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --text-dark: #f9fafb;
+        --text-muted: #d1d5db;
+        --white: #1f2937;
+        --bg-green: #064e3b;
+        --border-green: #065f46;
+      }
+      
+      body {
+        background: linear-gradient(135deg, #111827 0%, #1f2937 100%);
+      }
+      
+      .form-card {
+        background: #374151;
+        border-color: #4b5563;
+      }
+      
+      .form-control, .form-select {
+        background-color: #4b5563;
+        border-color: #6b7280;
+        color: #f9fafb;
+      }
+      
+      .form-control:focus, .form-select:focus {
+        background-color: #4b5563;
+      }
+    }
+    
+    .was-validated .form-control:invalid,
+    .was-validated .form-select:invalid {
+      border-color: #ef4444;
+      background-color: #fef2f2;
+    }
+    
+    .was-validated .form-control:valid,
+    .was-validated .form-select:valid {
+      border-color: var(--primary-green);
+      background-color: var(--bg-green);
+    }
+    
+    .form-check-label {
+      font-weight: 500;
+    }
+
+    .form-check-input:checked {
+      background-color: var(--primary-green);
+      border-color: var(--primary-green-dark);
+    }
+  </style>
+</head>
+<body>
+  <div class="main-container">
+    <div class="form-card">
+      <div class="header-section">
+        <div class="icon-badge">
+          <i class="bi bi-person-fill-add"></i>
+        </div>
+        <h1 class="form-title">Application Form</h1>
+        <p class="form-subtitle">Join our team - Fill out all required fields to submit your application</p>
+      </div>
+      
+      <form id="applicationForm" novalidate>
+        <input type="hidden" name="folderId" value="1GH70IlegEMQVjhS2Cm118uGgTZZxOQ6w">
+
+        <div class="form-section">
+          <h3 class="section-title">
+            <i class="bi bi-person-circle me-2"></i>
+            Personal Information
+          </h3>
+          <div class="row g-4">
+            <div class="col-md-4">
+              <label for="name" class="form-label">
+                <i class="bi bi-person"></i>
+                Full Name<span class="required-asterisk">*</span>
+              </label>
+              <input type="text" class="form-control" id="name" name="name" required 
+                     autocomplete="name" placeholder="Enter your full name">
+              <div class="invalid-feedback">Please provide your full name.</div>
+              <div class="valid-feedback">Looks good!</div>
+            </div>
+            
+            <div class="col-md-4">
+              <label for="mobile" class="form-label">
+                <i class="bi bi-phone"></i>
+                Mobile Number<span class="required-asterisk">*</span>
+              </label>
+              <div class="input-group">
+                <span class="input-group-text">+91</span>
+                <input type="tel" class="form-control" id="mobile" name="mobile" required 
+                       autocomplete="tel" placeholder="10 digit number" maxlength="10" pattern="[0-9]{10}">
+              </div>
+              <div class="invalid-feedback">Please provide a valid 10-digit mobile number.</div>
+              <div class="valid-feedback">Mobile number is valid!</div>
+            </div>
+            
+            <div class="col-md-4">
+              <label for="email" class="form-label">
+                <i class="bi bi-envelope"></i>
+                Email Address<span class="required-asterisk">*</span>
+              </label>
+              <input type="email" class="form-control" id="email" name="email" required 
+                     autocomplete="email" placeholder="user@example.com">
+              <div class="invalid-feedback">Please provide a valid email address.</div>
+              <div class="valid-feedback">Email looks great!</div>
+            </div>
+
+            <div class="col-md-4">
+              <label for="dob" class="form-label">
+                <i class="bi bi-calendar"></i>
+                Date of Birth<span class="required-asterisk">*</span>
+              </label>
+              <input type="date" class="form-control" id="dob" name="dob" required autocomplete="bday">
+              <div class="invalid-feedback">Please select your date of birth.</div>
+              <div class="valid-feedback">Date of birth confirmed!</div>
+            </div>
+            
+            <div class="col-md-4">
+              <label for="gender" class="form-label">
+                <i class="bi bi-person-badge"></i>
+                Gender<span class="required-asterisk">*</span>
+              </label>
+              <select class="form-select" id="gender" name="gender" required autocomplete="sex">
+                <option value="">Select Gender</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+              </select>
+              <div class="invalid-feedback">Please select your gender.</div>
+              <div class="valid-feedback">Gender selected!</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h3 class="section-title">
+            <i class="bi bi-house-door me-2"></i>
+            Address Details
+          </h3>
+          <div class="row g-4">
+            <div class="col-md-4">
+              <label for="state" class="form-label">
+                <i class="bi bi-geo-alt"></i>
+                State<span class="required-asterisk">*</span>
+              </label>
+              <select class="form-select" id="state" name="state" required autocomplete="address-level1">
+                <option value="">Select State</option>
+              </select>
+              <div class="invalid-feedback">Please select your state.</div>
+              <div class="valid-feedback">State selected!</div>
+            </div>
+
+            <div class="col-md-4">
+              <label for="city" class="form-label">
+                <i class="bi bi-buildings"></i>
+                City<span class="required-asterisk">*</span>
+              </label>
+              <input type="text" class="form-control" id="city" name="city" required 
+                     autocomplete="address-level2" placeholder="Enter your city">
+              <div class="invalid-feedback">Please enter your city.</div>
+              <div class="valid-feedback">City looks good!</div>
+            </div>
+
+            <div class="col-md-4">
+              <label for="street" class="form-label">
+                <i class="bi bi-signpost-2"></i>
+                Street
+              </label>
+              <input type="text" class="form-control" id="street" name="street" 
+                     autocomplete="street-address" placeholder="Enter your street address">
+            </div>
+
+            <div class="col-md-4">
+              <label for="pincode" class="form-label">
+                <i class="bi bi-pin"></i>
+                Pin Code<span class="required-asterisk">*</span>
+              </label>
+              <input type="text" class="form-control" id="pincode" name="pincode" required 
+                     autocomplete="postal-code" placeholder="Enter your pincode" maxlength="6" pattern="[0-9]{6}">
+              <div class="invalid-feedback">Please provide a valid 6-digit pincode.</div>
+              <div class="valid-feedback">Pincode looks good!</div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="form-section">
+          <h3 class="section-title">
+            <i class="bi bi-mortarboard me-2"></i>
+            Educational Details
+          </h3>
+          <div class="row g-4">
+            <div class="col-md-4">
+              <label for="university" class="form-label">
+                <i class="bi bi-building"></i>
+                University/College/School Name<span class="required-asterisk">*</span>
+              </label>
+              <input type="text" class="form-control" id="university" name="university" required 
+                     autocomplete="organization" placeholder="e.g., ABC University">
+              <div class="invalid-feedback">Please provide your institution name.</div>
+              <div class="valid-feedback">Looks good!</div>
+            </div>
+
+            <div class="col-md-4">
+              <label for="course" class="form-label">
+                <i class="bi bi-journal-text"></i>
+                Course/Subject Name<span class="required-asterisk">*</span>
+              </label>
+              <input type="text" class="form-control" id="course" name="course" required 
+                     autocomplete="off" placeholder="e.g., Computer Science">
+              <div class="invalid-feedback">Please provide your course name.</div>
+              <div class="valid-feedback">Looks good!</div>
+            </div>
+
+            <div class="col-md-4">
+              <label for="graduation" class="form-label">
+                <i class="bi bi-award"></i>
+                Education Level<span class="required-asterisk">*</span>
+              </label>
+              <select class="form-select" id="graduation" name="graduation" required autocomplete="education">
+                <option value="">Select Education Level</option>
+                <option value="10th Pass out">10th Pass</option>
+                <option value="Intermediate">12th/Intermediate</option>
+                <option value="Degree">Graduate Degree</option>
+                <option value="Post Graduate">Post Graduate</option>
+              </select>
+              <div class="invalid-feedback">Please select your education level.</div>
+              <div class="valid-feedback">Education level confirmed!</div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="form-section">
+          <h3 class="section-title">
+            <i class="bi bi-briefcase me-2"></i>
+            Internship Details
+          </h3>
+          <div class="row g-4">
+            <div class="col-md-4">
+              <label for="applyingFor" class="form-label">
+                <i class="bi bi-briefcase"></i>
+                Position Applied For<span class="required-asterisk">*</span>
+              </label>
+              <select class="form-select" id="applyingFor" name="applyingFor" required>
+                <option value="">Select Position</option>
+                <option value="HR">Human Resources (HR)</option>
+                <option value="CCE">Customer Care Executive (CCE)</option>
+                <option value="Admin">Administration</option>
+                <option value="TL">Team Leader (TL)</option>
+                <option value="Manager">Manager</option>
+              </select>
+              <div class="invalid-feedback">Please select the position you're applying for.</div>
+              <div class="valid-feedback">Position selected!</div>
+            </div>
+            
+            <div class="col-md-4">
+              <label for="domain" class="form-label">
+                <i class="bi bi-lightbulb"></i>
+                Domain<span class="required-asterisk">*</span>
+              </label>
+              <select class="form-select" id="domain" name="domain" required>
+                <option value="">Select Domain</option>
+                <option value="Sales">Sales</option>
+                <option value="HR">HR</option>
+                <option value="Finance">Finance</option>
+                <option value="Graphic Designing">Graphic Designing</option>
+                <option value="Video Editing">Video Editing</option>
+                <option value="Content Writing">Content Writing</option>
+              </select>
+              <div class="invalid-feedback">Please select a domain.</div>
+              <div class="valid-feedback">Domain selected!</div>
+            </div>
+            
+            <div class="col-md-4">
+              <label for="duration" class="form-label">
+                <i class="bi bi-clock-history"></i>
+                Duration<span class="required-asterisk">*</span>
+              </label>
+              <select class="form-select" id="duration" name="duration" required>
+                <option value="">Select Duration</option>
+                <option value="3 Months">3 Months</option>
+                <option value="4 Months">4 Months</option>
+                <option value="6 Months">6 Months</option>
+              </select>
+              <div class="invalid-feedback">Please select a duration.</div>
+              <div class="valid-feedback">Duration selected!</div>
+            </div>
+
+            <div class="col-md-4">
+              <label for="contactMethod" class="form-label">
+                <i class="bi bi-chat-dots"></i>
+                Preferred Contact Method<span class="required-asterisk">*</span>
+              </label>
+              <select class="form-select" id="contactMethod" name="contactMethod" required>
+                <option value="">Select Contact Method</option>
+                <option value="Phone">Phone Call</option>
+                <option value="WhatsApp or Email">WhatsApp or Email</option>
+                <option value="Both">Both (Phone & Digital)</option>
+              </select>
+              <div class="invalid-feedback">Please select your preferred contact method.</div>
+              <div class="valid-feedback">Contact method selected!</div>
+            </div>
+            
+            <div class="col-md-4">
+              <label for="tpoName" class="form-label">
+                <i class="bi bi-person-badge"></i>
+                TPO Name
+              </label>
+              <input type="text" class="form-control" id="tpoName" name="tpoName" 
+                     autocomplete="off" placeholder="TPO's full name">
+            </div>
+
+            <div class="col-md-4">
+              <label for="tpoMobile" class="form-label">
+                <i class="bi bi-phone"></i>
+                TPO Contact Number
+              </label>
+              <input type="tel" class="form-control" id="tpoMobile" name="tpoMobile" 
+                     autocomplete="off" placeholder="TPO's 10-digit number" maxlength="10" pattern="[0-9]{10}">
+            </div>
+
+            <div class="col-md-4">
+              <label for="tpoEmail" class="form-label">
+                <i class="bi bi-envelope"></i>
+                TPO Email
+              </label>
+              <input type="email" class="form-control" id="tpoEmail" name="tpoEmail" 
+                     autocomplete="off" placeholder="tpo@example.com">
+            </div>
+
+            <div class="col-md-8">
+              <label for="resume" class="form-label">
+                <i class="bi bi-file-earmark-arrow-up"></i>
+                Upload CV/Resume<span class="required-asterisk">*</span>
+              </label>
+              <input class="form-control" type="file" id="resume" name="resume" required>
+              <div class="invalid-feedback">Please upload your CV/Resume.</div>
+              <div class="valid-feedback">File selected!</div>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h3 class="section-title">
+            <i class="bi bi-clipboard-check me-2"></i>
+            Previous Internship Experience
+          </h3>
+          <div class="row g-4">
+            <div class="col-12">
+              <label class="form-label">Any previous internship experience?</label>
+              <div class="d-flex gap-4">
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" name="previousExperience" id="expYes" value="Yes">
+                  <label class="form-check-label" for="expYes">Yes</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" name="previousExperience" id="expNo" value="No" checked>
+                  <label class="form-check-label" for="expNo">No</label>
+                </div>
+              </div>
+            </div>
+            <div class="col-12" id="previousExpDetails" style="display:none;">
+              <label for="expDescription" class="form-label">
+                <i class="bi bi-pencil-square"></i>
+                Briefly describe your responsibilities and tasks during the internship.
+              </label>
+              <textarea class="form-control" id="expDescription" name="expDescription" rows="4"></textarea>
+            </div>
+          </div>
+        </div>
+        
+        <div class="row mt-5">
+          <div class="col-12 text-center">
+            <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">
+              <i class="bi bi-send me-2"></i>
+              Submit Application
+            </button>
+          </div>
+        </div>
+      </form>
+      
+      <div id="messageDiv"></div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+  
+  <script>
+    const isMobile = /Android|webOS|iPhone|iPad|IEMobile|Opera Mini/i.test(navigator.userAgent);
+    
+    // Global function to display a message to the user
+    function showMessage(message, type) {
+        const messageDiv = document.getElementById('messageDiv');
+        const alertHtml = `
+            <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        `;
+        messageDiv.innerHTML = alertHtml;
+        messageDiv.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // Function to simulate fetching Indian states (you'll need a Google Apps Script function for this)
+    window.onload = function() {
+      const stateDropdown = document.getElementById('state');
+      
+      const loadingOption = document.createElement('option');
+      loadingOption.textContent = "Loading states...";
+      loadingOption.disabled = true;
+      stateDropdown.appendChild(loadingOption);
+      
+      // The actual Google Apps Script call
+      google.script.run
+        .withSuccessHandler(function(states) {
+          stateDropdown.innerHTML = '<option value="">Select State</option>';
+          if (states && states.length > 0) {
+            states.forEach(function(stateName) {
+              const option = document.createElement('option');
+              option.value = stateName;
+              option.textContent = stateName;
+              stateDropdown.appendChild(option);
+            });
+          }
+        })
+        .withFailureHandler(function(error) {
+          console.error("Error fetching states: " + error.message);
+          stateDropdown.innerHTML = '<option value="">Error loading states</option>';
+        })
+        .getIndianStates();
+      
+      // Add mobile-specific user experience enhancements
+      if (isMobile) {
+        const inputs = document.querySelectorAll('input, select');
+        inputs.forEach(input => {
+          input.addEventListener('focus', function() {
+            this.style.fontSize = '16px';
+          });
+        });
+        
+        if ('vibrate' in navigator) {
+          document.getElementById('submitBtn').addEventListener('click', function() {
+            navigator.vibrate(50);
+          });
+        }
+      }
+    };
+
+    const form = document.getElementById('applicationForm');
+    const submitButton = document.getElementById('submitBtn');
+    const messageDiv = document.getElementById('messageDiv');
+    const expYes = document.getElementById('expYes');
+    const expNo = document.getElementById('expNo');
+    const previousExpDetails = document.getElementById('previousExpDetails');
+
+    // Show/hide experience description based on radio button selection
+    expYes.addEventListener('change', () => {
+        previousExpDetails.style.display = 'block';
+        document.getElementById('expDescription').required = true;
+    });
+    expNo.addEventListener('change', () => {
+        previousExpDetails.style.display = 'none';
+        document.getElementById('expDescription').required = false;
+        document.getElementById('expDescription').value = '';
+    });
+
+    // Event listeners to restrict mobile and pincode inputs to numbers only and a specific length
+    document.getElementById('mobile').addEventListener('input', function(e) {
+      this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);
+    });
+    
+    document.getElementById('pincode').addEventListener('input', function(e) {
+      this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6);
+    });
+
+    document.getElementById('tpoMobile').addEventListener('input', function(e) {
+      this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);
+    });
+    
+    document.getElementById('tpoEmail').addEventListener('input', function(e) {
+        this.value = this.value.trim();
+    });
+
+    // Add a listener to validate fields on blur for better user experience
+    const inputs = document.querySelectorAll('input, select, textarea');
+    inputs.forEach(input => {
+      input.addEventListener('blur', function() {
+        validateField(this);
+      });
+    });
+
+    function validateField(input) {
+      const parentGroup = input.closest('.form-group, .col-md-4, .col-md-8, .col-12');
+      if (!input.checkValidity()) {
+        input.classList.add('is-invalid');
+        input.classList.remove('is-valid');
+        if (parentGroup) {
+          parentGroup.classList.remove('was-validated'); 
+        }
+        return false;
+      } else {
+        input.classList.add('is-valid');
+        input.classList.remove('is-invalid');
+        return true;
+      }
+    }
+
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      if (!form.checkValidity()) {
+        e.stopPropagation();
+        form.classList.add('was-validated'); 
+        
+        const firstInvalid = form.querySelector(':invalid');
+        if (firstInvalid) {
+          firstInvalid.focus();
+          firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        
+        showMessage('Please complete all required fields correctly.', 'danger');
+        return;
+      }
+      
+      form.classList.add('was-validated');
+      submitButton.disabled = true;
+      submitButton.innerHTML = '<span class="spinner-border spinner-border-sm" role="status"></span>Submitting...';
+      
+      const loadingOverlay = document.createElement('div');
+      loadingOverlay.classList.add('loading-overlay');
+      loadingOverlay.innerHTML = '<div class="loading-spinner"></div>';
+      form.closest('.form-card').appendChild(loadingOverlay);
+      
+      const formData = new FormData(form);
+      
+      google.script.run
+        .withSuccessHandler(function(response) {
+          loadingOverlay.remove();
+          submitButton.disabled = false;
+          submitButton.innerHTML = '<i class="bi bi-send me-2"></i>Submit Application';
+          if (response.success) {
+            showMessage('Application submitted successfully! We will contact you shortly.', 'success');
+            form.reset();
+            form.classList.remove('was-validated');
+            inputs.forEach(input => input.classList.remove('is-valid', 'is-invalid'));
+          } else {
+            showMessage(response.message || 'An error occurred. Please try again.', 'danger');
+          }
+        })
+        .withFailureHandler(function(error) {
+          console.error("Submission failed:", error);
+          loadingOverlay.remove();
+          submitButton.disabled = false;
+          submitButton.innerHTML = '<i class="bi bi-send me-2"></i>Submit Application';
+          showMessage('An error occurred. Please try again later. Error: ' + error.message, 'danger');
+        })
+        .processForm(formData);
+    });
+  </script>
+</body>
+</html>
+this html code is right or not
+
+<!DOCTYPE html> <html> <head> <base target="_top"> <title>Application Form</title> <meta name="viewport" content="width=device-width, initial-scale=1.0"> <meta name="format-detection" content="telephone=no"> <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet"> <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.1/font/bootstrap-icons.min.css" rel="stylesheet"> <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"> <style> :root { --primary-green: #10b981; --primary-green-dark: #059669; --primary-green-light: #34d399; --secondary-green: #6ee7b7; --accent-green: #a7f3d0; --success-green: #065f46; --bg-green: #ecfdf5; --border-green: #d1fae5; --text-dark: #1f2937; --text-muted: #6b7280; --text-light: #9ca3af; --white: #ffffff; --shadow-light: rgba(16, 185, 129, 0.1); --shadow-medium: rgba(16, 185, 129, 0.2); --gradient-primary: linear-gradient(135deg, var(--primary-green) 0%, var(--primary-green-dark) 100%); --gradient-bg: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%); } * { box-sizing: border-box; } body { background: var(--gradient-bg); font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--text-dark); line-height: 1.6; min-height: 100vh; position: relative; } body::before { content: ''; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: radial-gradient(circle at 20% 20%, rgba(16, 185, 129, 0.1) 0%, transparent 50%), radial-gradient(circle at 80% 80%, rgba(52, 211, 153, 0.1) 0%, transparent 50%), radial-gradient(circle at 50% 50%, rgba(167, 243, 208, 0.05) 0%, transparent 50%); pointer-events: none; z-index: -1; } .main-container { max-width: 1200px; margin: 0 auto; padding: 2rem 1rem; position: relative; z-index: 1; } .form-card { background: var(--white); border: 1px solid var(--border-green); border-radius: 24px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04), 0 0 0 1px var(--shadow-light); padding: 3rem; margin-bottom: 2rem; position: relative; overflow: hidden; } .form-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 6px; background: var(--gradient-primary); } .header-section { text-align: center; margin-bottom: 3rem; position: relative; } .form-title { background: var(--gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 700; font-size: 2.5rem; margin-bottom: 0.5rem; letter-spacing: -0.02em; } .form-subtitle { color: var(--text-muted); font-size: 1.1rem; font-weight: 500; margin-bottom: 0; } .icon-badge { display: inline-flex; align-items: center; justify-content: center; width: 80px; height: 80px; background: var(--gradient-primary); border-radius: 50%; margin-bottom: 1.5rem; box-shadow: 0 10px 25px var(--shadow-medium); } .icon-badge i { font-size: 2rem; color: var(--white); } .form-section { margin-bottom: 2rem; } .section-title { color: var(--text-dark); font-weight: 600; font-size: 1.1rem; margin-bottom: 1.5rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--accent-green); position: relative; } .section-title::after { content: ''; position: absolute; bottom: -2px; left: 0; width: 60px; height: 2px; background: var(--primary-green); } .form-label { font-weight: 600; color: var(--text-dark); margin-bottom: 0.75rem; font-size: 0.95rem; display: flex; align-items: center; gap: 0.5rem; } .form-label i { color: var(--primary-green); font-size: 1rem; } .form-control, .form-select { border: 2px solid #e5e7eb; border-radius: 12px; padding: 0.875rem 1.25rem; font-size: 1rem; font-weight: 500; transition: all 0.3s ease; background-color: var(--white); color: var(--text-dark); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1); } .form-control:focus, .form-select:focus { border-color: var(--primary-green); box-shadow: 0 0 0 3px var(--shadow-light), 0 4px 6px -1px rgba(0, 0, 0, 0.1); background-color: var(--white); transform: translateY(-1px); } .form-control.is-invalid, .form-select.is-invalid { border-color: #ef4444; background-color: #fef2f2; box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1); } .form-control.is-valid, .form-select.is-valid { border-color: var(--primary-green); background-color: var(--bg-green); box-shadow: 0 0 0 3px var(--shadow-light); } .input-group-text { background: var(--accent-green); border: 2px solid #e5e7eb; border-right: none; color: var(--success-green); font-weight: 600; border-radius: 12px 0 0 12px; } .input-group .form-control { border-left: none; border-radius: 0 12px 12px 0; } .input-group:focus-within .input-group-text { border-color: var(--primary-green); background: var(--secondary-green); } .btn-primary { background: var(--gradient-primary); border: none; border-radius: 16px; padding: 1rem 3rem; font-weight: 700; font-size: 1.1rem; transition: all 0.3s ease; text-transform: uppercase; letter-spacing: 0.5px; box-shadow: 0 10px 15px -3px var(--shadow-medium), 0 4px 6px -2px var(--shadow-light); position: relative; overflow: hidden; } .btn-primary::before { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent); transition: left 0.5s ease; } .btn-primary:hover { background: linear-gradient(135deg, var(--primary-green-dark) 0%, #047857 100%); transform: translateY(-2px); box-shadow: 0 20px 25px -5px var(--shadow-medium), 0 10px 10px -5px var(--shadow-light); } .btn-primary:hover::before { left: 100%; } .btn-primary:active { transform: translateY(0); } .btn-primary:disabled { background: var(--text-light); transform: none; box-shadow: none; cursor: not-allowed; } .alert { border: none; border-radius: 16px; font-weight: 500; margin-top: 2rem; padding: 1.25rem 1.5rem; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); } .alert-success { background: var(--bg-green); color: var(--success-green); border-left: 4px solid var(--primary-green); } .alert-danger { background: #fef2f2; color: #991b1b; border-left: 4px solid #ef4444; } .required-asterisk { color: #ef4444; margin-left: 2px; font-weight: 600; } .spinner-border-sm { width: 1.2rem; height: 1.2rem; margin-right: 0.5rem; border-width: 2px; } .invalid-feedback { font-weight: 500; font-size: 0.875rem; margin-top: 0.5rem; } .valid-feedback { color: var(--success-green); font-weight: 500; font-size: 0.875rem; margin-top: 0.5rem; } .loading-overlay { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(255, 255, 255, 0.9); display: flex; align-items: center; justify-content: center; border-radius: 24px; z-index: 1000; } .loading-spinner { width: 50px; height: 50px; border: 4px solid var(--accent-green); border-top: 4px solid var(--primary-green); border-radius: 50%; animation: spin 1s linear infinite; } @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } } .form-submitted { animation: formSuccess 0.6s ease-out forwards; } @keyframes formSuccess { 0% { transform: scale(1); } 50% { transform: scale(1.02); } 100% { transform: scale(1); } } @media (max-width: 768px) { .main-container { padding: 1rem 0.75rem; } .form-card { padding: 2rem 1.5rem; border-radius: 20px; margin-bottom: 1rem; } .form-title { font-size: 2rem; } .form-subtitle { font-size: 1rem; } .icon-badge { width: 60px; height: 60px; margin-bottom: 1rem; } .icon-badge i { font-size: 1.5rem; } .btn-primary { padding: 0.875rem 2rem; font-size: 1rem; width: 100%; } .form-control, .form-select { padding: 0.75rem 1rem; font-size: 1rem; } .section-title { font-size: 1rem; } } @media (max-width: 576px) { .form-card { padding: 1.5rem 1rem; border-radius: 16px; } .form-title { font-size: 1.75rem; } .header-section { margin-bottom: 2rem; } .icon-badge { width: 50px; height: 50px; } .icon-badge i { font-size: 1.25rem; } } @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } } @media (prefers-color-scheme: dark) { :root { --text-dark: #f9fafb; --text-muted: #d1d5db; --white: #1f2937; --bg-green: #064e3b; --border-green: #065f46; } body { background: linear-gradient(135deg, #111827 0%, #1f2937 100%); } .form-card { background: #374151; border-color: #4b5563; } .form-control, .form-select { background-color: #4b5563; border-color: #6b7280; color: #f9fafb; } .form-control:focus, .form-select:focus { background-color: #4b5563; } } .was-validated .form-control:invalid, .was-validated .form-select:invalid { border-color: #ef4444; background-color: #fef2f2; } .was-validated .form-control:valid, .was-validated .form-select:valid { border-color: var(--primary-green); background-color: var(--bg-green); } .form-check-label { font-weight: 500; } .form-check-input:checked { background-color: var(--primary-green); border-color: var(--primary-green-dark); } </style> </head> <body> <div class="main-container"> <div class="form-card"> <div class="header-section"> <div class="icon-badge"> <i class="bi bi-person-fill-add"></i> </div> <h1 class="form-title">Application Form</h1> <p class="form-subtitle">Join our team - Fill out all required fields to submit your application</p> </div> <form id="applicationForm" novalidate> <input type="hidden" name="folderId" value="1GH70IlegEMQVjhS2Cm118uGgTZZxOQ6w"> <div class="form-section"> <h3 class="section-title"> <i class="bi bi-person-circle me-2"></i> Personal Information </h3> <div class="row g-4"> <div class="col-md-4"> <label for="name" class="form-label"> <i class="bi bi-person"></i> Full Name<span class="required-asterisk">*</span> </label> <input type="text" class="form-control" id="name" name="name" required autocomplete="name" placeholder="Enter your full name"> <div class="invalid-feedback">Please provide your full name.</div> <div class="valid-feedback">Looks good!</div> </div> <div class="col-md-4"> <label for="mobile" class="form-label"> <i class="bi bi-phone"></i> Mobile Number<span class="required-asterisk">*</span> </label> <div class="input-group"> <span class="input-group-text">+91</span> <input type="tel" class="form-control" id="mobile" name="mobile" required autocomplete="tel" placeholder="10 digit number" maxlength="10" pattern="[0-9]{10}"> </div> <div class="invalid-feedback">Please provide a valid 10-digit mobile number.</div> <div class="valid-feedback">Mobile number is valid!</div> </div> <div class="col-md-4"> <label for="email" class="form-label"> <i class="bi bi-envelope"></i> Email Address<span class="required-asterisk">*</span> </label> <input type="email" class="form-control" id="email" name="email" required autocomplete="email" placeholder="user@example.com"> <div class="invalid-feedback">Please provide a valid email address.</div> <div class="valid-feedback">Email looks great!</div> </div> <div class="col-md-4"> <label for="dob" class="form-label"> <i class="bi bi-calendar"></i> Date of Birth<span class="required-asterisk">*</span> </label> <input type="date" class="form-control" id="dob" name="dob" required autocomplete="bday"> <div class="invalid-feedback">Please select your date of birth.</div> <div class="valid-feedback">Date of birth confirmed!</div> </div> <div class="col-md-4"> <label for="gender" class="form-label"> <i class="bi bi-person-badge"></i> Gender<span class="required-asterisk">*</span> </label> <select class="form-select" id="gender" name="gender" required autocomplete="sex"> <option value="">Select Gender</option> <option value="Male">Male</option> <option value="Female">Female</option> <option value="Other">Other</option> </select> <div class="invalid-feedback">Please select your gender.</div> <div class="valid-feedback">Gender selected!</div> </div> </div> </div> <div class="form-section"> <h3 class="section-title"> <i class="bi bi-house-door me-2"></i> Address Details </h3> <div class="row g-4"> <div class="col-md-4"> <label for="state" class="form-label"> <i class="bi bi-geo-alt"></i> State<span class="required-asterisk">*</span> </label> <select class="form-select" id="state" name="state" required autocomplete="address-level1"> <option value="">Select State</option> </select> <div class="invalid-feedback">Please select your state.</div> <div class="valid-feedback">State selected!</div> </div> <div class="col-md-4"> <label for="city" class="form-label"> <i class="bi bi-buildings"></i> City<span class="required-asterisk">*</span> </label> <input type="text" class="form-control" id="city" name="city" required autocomplete="address-level2" placeholder="Enter your city"> <div class="invalid-feedback">Please enter your city.</div> <div class="valid-feedback">City looks good!</div> </div> <div class="col-md-4"> <label for="street" class="form-label"> <i class="bi bi-signpost-2"></i> Street </label> <input type="text" class="form-control" id="street" name="street" autocomplete="street-address" placeholder="Enter your street address"> </div> <div class="col-md-4"> <label for="pincode" class="form-label"> <i class="bi bi-pin"></i> Pin Code<span class="required-asterisk">*</span> </label> <input type="text" class="form-control" id="pincode" name="pincode" required autocomplete="postal-code" placeholder="Enter your pincode" maxlength="6" pattern="[0-9]{6}"> <div class="invalid-feedback">Please provide a valid 6-digit pincode.</div> <div class="valid-feedback">Pincode looks good!</div> </div> </div> </div> <div class="form-section"> <h3 class="section-title"> <i class="bi bi-mortarboard me-2"></i> Educational Details </h3> <div class="row g-4"> <div class="col-md-4"> <label for="university" class="form-label"> <i class="bi bi-building"></i> University/College/School Name<span class="required-asterisk">*</span> </label> <input type="text" class="form-control" id="university" name="university" required autocomplete="organization" placeholder="e.g., ABC University"> <div class="invalid-feedback">Please provide your institution name.</div> <div class="valid-feedback">Looks good!</div> </div> <div class="col-md-4"> <label for="course" class="form-label"> <i class="bi bi-journal-text"></i> Course/Subject Name<span class="required-asterisk">*</span> </label> <input type="text" class="form-control" id="course" name="course" required autocomplete="off" placeholder="e.g., Computer Science"> <div class="invalid-feedback">Please provide your course name.</div> <div class="valid-feedback">Looks good!</div> </div> <div class="col-md-4"> <label for="graduation" class="form-label"> <i class="bi bi-award"></i> Education Level<span class="required-asterisk">*</span> </label> <select class="form-select" id="graduation" name="graduation" required autocomplete="education"> <option value="">Select Education Level</option> <option value="10th Pass out">10th Pass</option> <option value="Intermediate">12th/Intermediate</option> <option value="Degree">Graduate Degree</option> <option value="Post Graduate">Post Graduate</option> </select> <div class="invalid-feedback">Please select your education level.</div> <div class="valid-feedback">Education level confirmed!</div> </div> </div> </div> <div class="form-section"> <h3 class="section-title"> <i class="bi bi-briefcase me-2"></i> Internship Details </h3> <div class="row g-4"> <div class="col-md-4"> <label for="applyingFor" class="form-label"> <i class="bi bi-briefcase"></i> Position Applied For<span class="required-asterisk">*</span> </label> <select class="form-select" id="applyingFor" name="applyingFor" required> <option value="">Select Position</option> <option value="HR">Human Resources (HR)</option> <option value="CCE">Customer Care Executive (CCE)</option> <option value="Admin">Administration</option> <option value="TL">Team Leader (TL)</option> <option value="Manager">Manager</option> </select> <div class="invalid-feedback">Please select the position you're applying for.</div> <div class="valid-feedback">Position selected!</div> </div> <div class="col-md-4"> <label for="domain" class="form-label"> <i class="bi bi-lightbulb"></i> Domain<span class="required-asterisk">*</span> </label> <select class="form-select" id="domain" name="domain" required> <option value="">Select Domain</option> <option value="Sales">Sales</option> <option value="HR">HR</option> <option value="Finance">Finance</option> <option value="Graphic Designing">Graphic Designing</option> <option value="Video Editing">Video Editing</option> <option value="Content Writing">Content Writing</option> </select> <div class="invalid-feedback">Please select a domain.</div> <div class="valid-feedback">Domain selected!</div> </div> <div class="col-md-4"> <label for="duration" class="form-label"> <i class="bi bi-clock-history"></i> Duration<span class="required-asterisk">*</span> </label> <select class="form-select" id="duration" name="duration" required> <option value="">Select Duration</option> <option value="3 Months">3 Months</option> <option value="4 Months">4 Months</option> <option value="6 Months">6 Months</option> </select> <div class="invalid-feedback">Please select a duration.</div> <div class="valid-feedback">Duration selected!</div> </div> <div class="col-md-4"> <label for="contactMethod" class="form-label"> <i class="bi bi-chat-dots"></i> Preferred Contact Method<span class="required-asterisk">*</span> </label> <select class="form-select" id="contactMethod" name="contactMethod" required> <option value="">Select Contact Method</option> <option value="Phone">Phone Call</option> <option value="WhatsApp or Email">WhatsApp or Email</option> <option value="Both">Both (Phone & Digital)</option> </select> <div class="invalid-feedback">Please select your preferred contact method.</div> <div class="valid-feedback">Contact method selected!</div> </div> <div class="col-md-4"> <label for="tpoName" class="form-label"> <i class="bi bi-person-badge"></i> TPO Name </label> <input type="text" class="form-control" id="tpoName" name="tpoName" autocomplete="off" placeholder="TPO's full name"> </div> <div class="col-md-4"> <label for="tpoMobile" class="form-label"> <i class="bi bi-phone"></i> TPO Contact Number </label> <input type="tel" class="form-control" id="tpoMobile" name="tpoMobile" autocomplete="off" placeholder="TPO's 10-digit number" maxlength="10" pattern="[0-9]{10}"> </div> <div class="col-md-4"> <label for="tpoEmail" class="form-label"> <i class="bi bi-envelope"></i> TPO Email </label> <input type="email" class="form-control" id="tpoEmail" name="tpoEmail" autocomplete="off" placeholder="tpo@example.com"> </div> <div class="col-md-8"> <label for="resume" class="form-label"> <i class="bi bi-file-earmark-arrow-up"></i> Upload CV/Resume<span class="required-asterisk">*</span> </label> <input class="form-control" type="file" id="resume" name="resume" required> <div class="invalid-feedback">Please upload your CV/Resume.</div> <div class="valid-feedback">File selected!</div> </div> </div> </div> <div class="form-section"> <h3 class="section-title"> <i class="bi bi-clipboard-check me-2"></i> Previous Internship Experience </h3> <div class="row g-4"> <div class="col-12"> <label class="form-label">Any previous internship experience?</label> <div class="d-flex gap-4"> <div class="form-check"> <input class="form-check-input" type="radio" name="previousExperience" id="expYes" value="Yes"> <label class="form-check-label" for="expYes">Yes</label> </div> <div class="form-check"> <input class="form-check-input" type="radio" name="previousExperience" id="expNo" value="No" checked> <label class="form-check-label" for="expNo">No</label> </div> </div> </div> <div class="col-12" id="previousExpDetails" style="display:none;"> <label for="expDescription" class="form-label"> <i class="bi bi-pencil-square"></i> Briefly describe your responsibilities and tasks during the internship. </label> <textarea class="form-control" id="expDescription" name="expDescription" rows="4"></textarea> </div> </div> </div> <div class="row mt-5"> <div class="col-12 text-center"> <button type="submit" class="btn btn-primary btn-lg" id="submitBtn"> <i class="bi bi-send me-2"></i> Submit Application </button> </div> </div> </form> <div id="messageDiv"></div> </div> </div> <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script> <script> const isMobile = /Android|webOS|iPhone|iPad|IEMobile|Opera Mini/i.test(navigator.userAgent); // Global function to display a message to the user function showMessage(message, type) { const messageDiv = document.getElementById('messageDiv'); const alertHtml = ` <div class="alert alert-${type} alert-dismissible fade show" role="alert"> ${message} <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button> </div> `; messageDiv.innerHTML = alertHtml; messageDiv.scrollIntoView({ behavior: 'smooth' }); } // Function to simulate fetching Indian states (you'll need a Google Apps Script function for this) window.onload = function() { const stateDropdown = document.getElementById('state'); const loadingOption = document.createElement('option'); loadingOption.textContent = "Loading states..."; loadingOption.disabled = true; stateDropdown.appendChild(loadingOption); // The actual Google Apps Script call google.script.run .withSuccessHandler(function(states) { stateDropdown.innerHTML = '<option value="">Select State</option>'; if (states && states.length > 0) { states.forEach(function(stateName) { const option = document.createElement('option'); option.value = stateName; option.textContent = stateName; stateDropdown.appendChild(option); }); } }) .withFailureHandler(function(error) { console.error("Error fetching states: " + error.message); stateDropdown.innerHTML = '<option value="">Error loading states</option>'; }) .getIndianStates(); // Add mobile-specific user experience enhancements if (isMobile) { const inputs = document.querySelectorAll('input, select'); inputs.forEach(input => { input.addEventListener('focus', function() { this.style.fontSize = '16px'; }); }); if ('vibrate' in navigator) { document.getElementById('submitBtn').addEventListener('click', function() { navigator.vibrate(50); }); } } }; const form = document.getElementById('applicationForm'); const submitButton = document.getElementById('submitBtn'); const messageDiv = document.getElementById('messageDiv'); const expYes = document.getElementById('expYes'); const expNo = document.getElementById('expNo'); const previousExpDetails = document.getElementById('previousExpDetails'); // Show/hide experience description based on radio button selection expYes.addEventListener('change', () => { previousExpDetails.style.display = 'block'; document.getElementById('expDescription').required = true; }); expNo.addEventListener('change', () => { previousExpDetails.style.display = 'none'; document.getElementById('expDescription').required = false; document.getElementById('expDescription').value = ''; }); // Event listeners to restrict mobile and pincode inputs to numbers only and a specific length document.getElementById('mobile').addEventListener('input', function(e) { this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10); }); document.getElementById('pincode').addEventListener('input', function(e) { this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6); }); document.getElementById('tpoMobile').addEventListener('input', function(e) { this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10); }); document.getElementById('tpoEmail').addEventListener('input', function(e) { this.value = this.value.trim(); }); // Add a listener to validate fields on blur for better user experience const inputs = document.querySelectorAll('input, select, textarea'); inputs.forEach(input => { input.addEventListener('blur', function() { validateField(this); }); }); function validateField(input) { const parentGroup = input.closest('.form-group, .col-md-4, .col-md-8, .col-12'); if (!input.checkValidity()) { input.classList.add('is-invalid'); input.classList.remove('is-valid'); if (parentGroup) { parentGroup.classList.remove('was-validated'); } return false; } else { input.classList.add('is-valid'); input.classList.remove('is-invalid'); return true; } } form.addEventListener('submit', function(e) { e.preventDefault(); if (!form.checkValidity()) { e.stopPropagation(); form.classList.add('was-validated'); const firstInvalid = form.querySelector(':invalid'); if (firstInvalid) { firstInvalid.focus(); firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' }); } showMessage('Please complete all required fields correctly.', 'danger'); return; } form.classList.add('was-validated'); submitButton.disabled = true; submitButton.innerHTML = '<span class="spinner-border spinner-border-sm" role="status"></span>Submitting...'; const loadingOverlay = document.createElement('div'); loadingOverlay.classList.add('loading-overlay'); loadingOverlay.innerHTML = '<div class="loading-spinner"></div>'; form.closest('.form-card').appendChild(loadingOverlay); const formData = new FormData(form); google.script.run .withSuccessHandler(function(response) { loadingOverlay.remove(); submitButton.disabled = false; submitButton.innerHTML = '<i class="bi bi-send me-2"></i>Submit Application'; if (response.success) { showMessage('Application submitted successfully! We will contact you shortly.', 'success'); form.reset(); form.classList.remove('was-validated'); inputs.forEach(input => input.classList.remove('is-valid', 'is-invalid')); } else { showMessage(response.message || 'An error occurred. Please try again.', 'danger'); } }) .withFailureHandler(function(error) { console.error("Submission failed:", error); loadingOverlay.remove(); submitButton.disabled = false; submitButton.innerHTML = '<i class="bi bi-send me-2"></i>Submit Application'; showMessage('An error occurred. Please try again later. Error: ' + error.message, 'danger'); }) .processForm(formData); }); </script> </body> </html> this html code is right or not
+Your HTML code is well-structured and visually advanced, but there is a significant technical issue related to form submission in a static environment such as GitHub Pages:
+
+The submission relies on google.script.run in JavaScript, which only works when the form is deployed inside a Google Apps Script Web App or a Google Workspace Add-on—not on GitHub Pages or any other static HTML server.
+
+On GitHub Pages, google.script.run will not be recognized and will cause errors; there is no way to run Google Apps Script code from a static HTML page hosted outside Google.
+
+What you need for GitHub Pages:
+
+To submit the form data to Google Sheets from GitHub Pages, you need an endpoint such as:
+
+A Google Apps Script deployed as a Web App that accepts POST data.
+
+Or an API service like SheetDB or Google Forms.
+
+How to Fix & Make Form Work on GitHub Pages
+Step 1: Deploy Apps Script Web App
+
+In your Google Apps Script, create a web app project with functions like doPost(e) and deploy as a web app (open to anyone).
+
+Use the resulting Web App URL as the form’s action attribute with method="post".
+
+Example:
+
+xml
+<form id="applicationForm" action="YOUR_SCRIPT_WEB_APP_URL" method="post" enctype="multipart/form-data">
+  ...
+</form>
+Remove all google.script.run JavaScript; file uploads require more advanced storage (drive or third party).
+
+Alternatively, use AJAX to send directly to the Web App (see previous message for sample code).
+
+Step 2: For Indian States Dropdown
+
+Use an AJAX request to pull states from your Google Apps Script endpoint, not google.script.run.
+
+Step 3: File Upload (CV/Resume)
+
+Google Apps Script can process file data, but you must send the file via FormData and handle it server-side in Apps Script—this is more complex on GitHub Pages.
+
+Summary Table
+Issue	Description	Recommendation
+google.script.run	Only works in Google Apps Script HTML service	Replace with HTTP request to Web App
+Indian States fetch	Only works in Apps Script HTML env	Use AJAX to fetch states
+File upload	Apps Script needs special handling	Use FormData and process in Apps Script
+Deployment	GitHub Pages only supports static HTML	Use only action/AJAX to API/Web App
+References and Tutorials:
+
+Guide for sending form data from static HTML to Google Sheets
+
+Info on static deployment GitHub Pages hosting
+
+Final Advice:
+Your form is visually and structurally great for deployment on GitHub Pages, but you must change the form submission logic to use a proper endpoint (Apps Script Web App or an API service), and adjust the data fetching and file upload scripts accordingly. If you'd like, I can give you corrected code for form submission to Google Sheets from GitHub Pages.
+
+this is my html code. is this right or not
+
+this is my html code. is this right or not
+Your HTML form code is well-structured and visually appealing, making it suitable for modern web deployment. However, for submission and collecting data in Google Sheets via GitHub Pages, there are several important points you must address to make it actually work:
+
+Key Points
+1. Visual Structure
+Your code: The form fields, layout, and styling are modern and user-friendly. You have organized your inputs well for personal, address, education, and internship details.
+
+Verdict: This part is absolutely correct.
+
+2. Form Submission Logic
+What Works
+Basic HTML form structure: Good, but must use proper action and method attributes for submitting data.
+
+What Needs Fixing
+You cannot use google.script.run or any Apps Script JS API on GitHub Pages or any other generic web host. These functions only exist inside Google Apps Script environments (bound to Google Sheets or Web Apps).
+
+For GitHub Pages:
+
+You must send your form data to a "web app endpoint" (Google Apps Script web app, Google Forms, or an API relay like SheetDB).
+
+Example for Apps Script Web App:
+
+xml
+<form id="applicationForm" action="YOUR_WEB_APP_URL" method="post" enctype="multipart/form-data">
+  ...your inputs...
+</form>
+Replace "YOUR_WEB_APP_URL" with your endpoint that receives POST requests and pushes data to Google Sheets.
+
+3. File Uploads
+File uploads to Google Sheets via Apps Script are possible but more complex. You must:
+
+Send form as enctype="multipart/form-data".
+
+Handle the file (CV/Resume) storage in Apps Script (usually upload to Google Drive and save the link in your Sheet).
+
+On GitHub Pages, you can collect files but must process/upload them via your endpoint (not directly to Sheets).
+
+4. Dynamic Data (States Dropdown)
+Your form has a "Select State" dropdown. If you want to load options from Google Sheets/Apps Script, you need to use AJAX/fetch API targeting your own Apps Script endpoint—not google.script.run (which doesn't exist on GitHub Pages).
+
+Summary Table
+Section	Issue/Correction	Status
+Visual Form	Modern, organized, complete	Correct
+Form Submission Logic	Needs endpoint (action and method, not google.script.run)	Must fix
+File Uploads	Requires handling in server-side script (Apps Script or API)	Needs config
+Fetching State Options	Use AJAX/fetch, not Apps Script client-side JS	Must fix
+Final Advice
+Your layout and markup are excellent.
+
+Submission won’t work on GitHub Pages unless you fix the POST destination and change/removal of google.script.run JS.
+
+You need an endpoint (Google Apps Script Web App or API relay) that handles form data and saves it to Sheets.
+
+For dynamic dropdowns, use fetch/AJAX to your custom endpoint.
+
+If you want, I can give you an example of a corrected code for GitHub Pages which submits data to Google Sheets using a Google Apps Script Web App.
+
+Let me know if you want detailed "How To" steps or sample code for a real working deployment!
+
+example of a corrected code
+
+example of a corrected code
+Here’s a full example of how to make your HTML form hosted on GitHub Pages submit data to Google Sheets via a Google Apps Script Web App. This version does not use google.script.run and will work on any static web host (including GitHub Pages).
+Note: File uploads to Google Drive require additional Apps Script logic, but the approach below covers sending all text data to your sheet. You can request file upload logic if needed.
+
+Step 1: Google Apps Script Setup
+Create a Google Sheet where you want to store results.
+
+Open Extensions → Apps Script and paste the following code:
+
+javascript
+function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var data = e.parameter;
+
+  // Prepare row
+  var row = [
+    data.name, data.mobile, data.email, data.dob, data.gender,
+    data.state, data.city, data.street, data.pincode,
+    data.university, data.course, data.graduation,
+    data.applyingFor, data.domain, data.duration, 
+    data.contactMethod, data.tpoName, data.tpoMobile, data.tpoEmail,
+    data.previousExperience, data.expDescription
+  ];
+  sheet.appendRow(row);
+
+  return ContentService.createTextOutput(
+    JSON.stringify({result:"success"})
+  ).setMimeType(ContentService.MimeType.JSON);
+}
+Deploy as Web App:
+
+Click "Deploy" → "New deployment".
+
+Set "Web app", "Anyone" (not just yourself) can access.
+
+Copy the Web App URL.
+
+Step 2: Corrected HTML Form Code
+Replace your form’s submission code as shown below.
+Key changes:
+
+Uses fetch() to submit form data as POST to your Web App endpoint.
+
+No google.script.run.
+
+File upload requires custom handling (see note below).
+
+xml
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Application Form Example</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- (Include your CSS and Bootstrap as before) -->
+</head>
+<body>
+  <form id="applicationForm">
+    <input type="text" name="name" placeholder="Full Name" required>
+    <input type="text" name="mobile" placeholder="Mobile Number" required>
+    <input type="email" name="email" placeholder="Email Address" required>
+    <!-- Add all your other fields, using correct 'name' attributes! -->
+    <button type="submit">Submit</button>
+  </form>
+  <div id="messageDiv"></div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/YOUR_SCRIPT_ID_HERE/exec"; //replace with your Web App URL
+
+    document.getElementById("applicationForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const form = e.target;
+      const formData = new FormData(form);
+
+      fetch(SCRIPT_URL, {
+        method: "POST",
+        body: formData
+      })
+      .then(r => r.json())
+      .then(response => {
+        if(response.result === "success") {
+          document.getElementById("messageDiv").innerText = "Form submitted successfully!";
+          form.reset();
+        } else {
+          document.getElementById("messageDiv").innerText = "Something went wrong. Try again.";
+        }
+      })
+      .catch(error => {
+        document.getElementById("messageDiv").innerText = "Error: " + error;
+      });
+    });
+  </script>
+</body>
+</html>
+Additional Notes
+File upload? Basic Apps Script can't process file uploads directly into a cell, but files can be uploaded to Google Drive (with a link placed in the sheet). If you need that, ask for "Apps Script file upload handling".
+
+Dropdowns (States, etc): For static lists, keep them in the HTML. For dynamic, use AJAX to pull data from a published sheet or API.
+
+You can keep all your styling and layout as in your sample, just make the form and Script changes as above.
+
+In summary:
+
+Form data will go to your Sheet from GitHub Pages or any host.
+
+No google.script.run; only HTTP POST fetch.
+
+Works for all hosts—not just Google's servers.
+
+Let me know if you want the advanced "resume upload" part, dynamic fields, or code matching your complete form section by section!
+
+you want to change in this code
+
+you want to change in this code
+Here’s what you must change and adjust in your setup so your form works when deployed on GitHub Pages, and data (including file uploads) goes to your Google Sheet and Drive.
+
+1. HTML Form (index.html)
+Key Required Changes:
+
+Form submission:
+
+Remove all uses of google.script.run — this is not available on static sites like GitHub Pages.
+
+Use JavaScript fetch() to POST to your published Apps Script Web App URL.
+
+Set the form’s action to the Web App URL, or let JS handle it.
+
+File upload:
+
+Keep your <input type="file" name="resume"> and ensure your form uses enctype="multipart/form-data".
+
+Use AJAX (fetch) to send the whole form as FormData.
+
+States dropdown:
+
+Put the list of Indian states directly in the HTML, or fetch from your Apps Script endpoint using a simple HTTP request (not google.script.run).
+
+For simplicity, hardcode the options in HTML when hosting on GitHub Pages, or fetch by GET from a published endpoint.
+
+Example JavaScript for Submission (Add to your HTML):
+javascript
+const SCRIPT_URL = "https://script.google.com/macros/s/YOUR_DEPLOYED_WEB_APP_ID/exec";
+
+document.getElementById("applicationForm").addEventListener("submit", function(e) {
+  e.preventDefault();
+
+  const form = e.target;
+  const formData = new FormData(form);
+  
+  fetch(SCRIPT_URL, {
+    method: "POST",
+    body: formData
+  })
+  .then(r => r.json())
+  .then(response => {
+    if(response.success) {
+      alert("Form submitted successfully!");
+      form.reset();
+    } else {
+      alert("Submission failed: " + (response.message || "Unknown error"));
+    }
+  })
+  .catch(error => {
+    alert("Error: " + error);
+  });
+});
+Remove ALL google.script.run usage from your HTML/JS.
+
+2. Google Apps Script (code.js)
+The Backend Is Good, Just Clean Up and Ensure These:
+
+doPost(e) must process incoming POSTs; use e.parameter for text data and e.parameters/e.files for files.
+
+Your file upload handling is mostly correct.
+
+Add/adjust doPost: Here’s a cleaned-up, critical function—which is robust and works for POSTs from any origin:
+
+javascript
+function doPost(e) {
+  try {
+    var sheet = SpreadsheetApp.openById('1PFmjv8WAHp7X2X0FTqwGfI3cD8G1Y8oDyHiaB4Jx6kM').getSheetByName('Applications');
+    var formData = e.parameter;
+    var row = [
+      new Date(),
+      formData.name, formData.mobile, formData.email, formData.dob, formData.gender,
+      formData.state, formData.city, formData.street, formData.pincode,
+      formData.university, formData.course, formData.graduation,
+      formData.applyingFor, formData.domain, formData.duration, 
+      formData.contactMethod, formData.tpoName, formData.tpoMobile, formData.tpoEmail,
+      formData.previousExperience, formData.expDescription, ""
+    ];
+    var newRow = sheet.appendRow(row);
+
+    // File handling
+    if (e.files && e.files.resume) {
+      var fileBlob = e.files.resume;
+      var folder = DriveApp.getFolderById(formData.folderId);
+      var fileName = (formData.name || "unknown") + '_' + (formData.mobile || "NA") + '_CV_' + fileBlob.getName();
+      fileBlob.setName(fileName);
+      var file = folder.createFile(fileBlob);
+      var fileUrl = file.getUrl();
+      // Assuming the Resume Link column is the last column
+      sheet.getRange(sheet.getLastRow(), sheet.getLastColumn()).setValue(fileUrl);
+    }
+
+    return ContentService.createTextOutput(JSON.stringify({ success: true }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (error) {
+    Logger.log("Error during form submission: " + error.message);
+    return ContentService.createTextOutput(JSON.stringify({ success: false, message: error.message }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+Deploy as Web App:
+
+Deploy with "Anyone" access.
+
+3. State Dropdown Suggestion
+Static List: Simplest: paste all Indian states as <option> elements in HTML.
+
+Dynamic (optional):
+
+Publish a script endpoint that returns states (doGet with JSON), then use fetch() in JS to update the dropdown.
+
+In Summary
+What To Fix	How
+Remove google.script.run	Use fetch() JS for submission (see above)
+Make form submit to Web App endpoint	Use fetch() or HTML form action attribute
+File upload handling	Ensure Apps Script doPost is robust (see snippet above)
+Indian states dropdown	Hardcode in HTML or fetch via AJAX to a public endpoint
+Error handling and user feedback	Handle response JSON and display alerts in HTML/JS
+If you want, I can provide:
+
+The full corrected HTML (with all fields and submit logic for GitHub Pages).
+
+The Apps Script code for robust POST/data/file handling.
+
+Just let me know which part or both you want in complete working format!
+
+full corrected HTML
+
+full corrected HTML
+Here is your fully corrected HTML form for deployment on GitHub Pages. This version:
+
+Collects all fields in your design
+
+Submits data (including file upload) via POST to your deployed Google Apps Script Web App (replace the SCRIPT_URL!)
+
+Handles success/error display and disables/enables the submit button properly
+
+Has static Indian states in the dropdown (so no JS fetch required)
+
+Removes all google.script.run code
+
+Note:
+
+For file uploads to Google Drive, the Apps Script backend must handle receiving the file in a doPost function.
+
+You must deploy your Apps Script as a Web App with access for "Anyone".
+
+xml
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Application Form</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.1/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Your CSS styles can go here (import or internal) -->
+</head>
+<body>
+  <div class="container mt-5">
+    <div class="card p-4">
+      <div class="text-center mb-4">
+        <span class="icon-badge"><i class="bi bi-person-fill-add"></i></span>
+        <h1 class="form-title">Application Form</h1>
+        <p class="form-subtitle">Join our team - Fill out all required fields to submit your application</p>
+      </div>
+      <form id="applicationForm" enctype="multipart/form-data" novalidate>
+        <!-- Personal Information -->
+        <div class="mb-3">
+          <label class="form-label">Full Name*</label>
+          <input type="text" class="form-control" name="name" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Mobile Number*</label>
+          <input type="text" class="form-control" name="mobile" required maxlength="10" pattern="[0-9]{10}">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Email Address*</label>
+          <input type="email" class="form-control" name="email" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Date of Birth*</label>
+          <input type="date" class="form-control" name="dob" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Gender*</label>
+          <select class="form-select" name="gender" required>
+            <option value="">Select Gender</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <!-- Address Details -->
+        <div class="mb-3">
+          <label class="form-label">State*</label>
+          <select class="form-select" name="state" required>
+            <option value="">Select State</option>
+            <option value="Andhra Pradesh">Andhra Pradesh</option>
+            <option value="Arunachal Pradesh">Arunachal Pradesh</option>
+            <option value="Assam">Assam</option>
+            <option value="Bihar">Bihar</option>
+            <option value="Chhattisgarh">Chhattisgarh</option>
+            <option value="Goa">Goa</option>
+            <option value="Gujarat">Gujarat</option>
+            <option value="Haryana">Haryana</option>
+            <option value="Himachal Pradesh">Himachal Pradesh</option>
+            <option value="Jharkhand">Jharkhand</option>
+            <option value="Karnataka">Karnataka</option>
+            <option value="Kerala">Kerala</option>
+            <option value="Madhya Pradesh">Madhya Pradesh</option>
+            <option value="Maharashtra">Maharashtra</option>
+            <option value="Manipur">Manipur</option>
+            <option value="Meghalaya">Meghalaya</option>
+            <option value="Mizoram">Mizoram</option>
+            <option value="Nagaland">Nagaland</option>
+            <option value="Odisha">Odisha</option>
+            <option value="Punjab">Punjab</option>
+            <option value="Rajasthan">Rajasthan</option>
+            <option value="Sikkim">Sikkim</option>
+            <option value="Tamil Nadu">Tamil Nadu</option>
+            <option value="Telangana">Telangana</option>
+            <option value="Tripura">Tripura</option>
+            <option value="Uttar Pradesh">Uttar Pradesh</option>
+            <option value="Uttarakhand">Uttarakhand</option>
+            <option value="West Bengal">West Bengal</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">City*</label>
+          <input type="text" class="form-control" name="city" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Street</label>
+          <input type="text" class="form-control" name="street">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Pin Code*</label>
+          <input type="text" class="form-control" name="pincode" required maxlength="6" pattern="[0-9]{6}">
+        </div>
+
+        <!-- Educational Details -->
+        <div class="mb-3">
+          <label class="form-label">University/College/School Name*</label>
+          <input type="text" class="form-control" name="university" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Course/Subject Name*</label>
+          <input type="text" class="form-control" name="course" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Education Level*</label>
+          <select class="form-select" name="graduation" required>
+            <option value="">Select Education Level</option>
+            <option value="10th Pass out">10th Pass</option>
+            <option value="Intermediate">12th/Intermediate</option>
+            <option value="Degree">Graduate Degree</option>
+            <option value="Post Graduate">Post Graduate</option>
+          </select>
+        </div>
+
+        <!-- Internship Details -->
+        <div class="mb-3">
+          <label class="form-label">Position Applied For*</label>
+          <select class="form-select" name="applyingFor" required>
+            <option value="">Select Position</option>
+            <option value="HR">Human Resources (HR)</option>
+            <option value="CCE">Customer Care Executive (CCE)</option>
+            <option value="Admin">Administration</option>
+            <option value="TL">Team Leader (TL)</option>
+            <option value="Manager">Manager</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Domain*</label>
+          <select class="form-select" name="domain" required>
+            <option value="">Select Domain</option>
+            <option value="Sales">Sales</option>
+            <option value="HR">HR</option>
+            <option value="Finance">Finance</option>
+            <option value="Graphic Designing">Graphic Designing</option>
+            <option value="Video Editing">Video Editing</option>
+            <option value="Content Writing">Content Writing</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Duration*</label>
+          <select class="form-select" name="duration" required>
+            <option value="">Select Duration</option>
+            <option value="3 Months">3 Months</option>
+            <option value="4 Months">4 Months</option>
+            <option value="6 Months">6 Months</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Preferred Contact Method*</label>
+          <select class="form-select" name="contactMethod" required>
+            <option value="">Select Contact Method</option>
+            <option value="Phone">Phone Call</option>
+            <option value="WhatsApp or Email">WhatsApp or Email</option>
+            <option value="Both">Both (Phone & Digital)</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">TPO Name</label>
+          <input type="text" class="form-control" name="tpoName">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">TPO Contact Number</label>
+          <input type="text" class="form-control" name="tpoMobile" maxlength="10" pattern="[0-9]{10}">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">TPO Email</label>
+          <input type="email" class="form-control" name="tpoEmail">
+        </div>
+        <!-- Important: folderId for file upload -->
+        <input type="hidden" name="folderId" value="1GH70IlegEMQVjhS2Cm118uGgTZZxOQ6w">
+        <div class="mb-3">
+          <label class="form-label">Upload CV/Resume*</label>
+          <input type="file" class="form-control" name="resume" required>
+        </div>
+
+        <!-- Previous Internship Experience -->
+        <div class="mb-3">
+          <label class="form-label">Any previous internship experience?</label><br>
+          <input type="radio" name="previousExperience" value="Yes" id="expYes">
+          <label for="expYes">Yes</label>
+          <input type="radio" name="previousExperience" value="No" id="expNo" checked>
+          <label for="expNo">No</label>
+        </div>
+        <div class="mb-3" id="previousExpDetails" style="display:none;">
+          <label class="form-label">Briefly describe your responsibilities and tasks during the internship.</label>
+          <textarea class="form-control" name="expDescription"></textarea>
+        </div>
+
+        <div class="text-center mt-4">
+          <button type="submit" class="btn btn-success btn-lg" id="submitBtn">
+            Submit Application
+          </button>
+        </div>
+      </form>
+      <div id="messageDiv" class="mt-3"></div>
+    </div>
+  </div>
+
+  <script>
+    // Show/hide previous experience textarea
+    document.getElementById('expYes').addEventListener('change', function() {
+      document.getElementById('previousExpDetails').style.display = 'block';
+      document.querySelector('[name="expDescription"]').required = true;
+    });
+    document.getElementById('expNo').addEventListener('change', function() {
+      document.getElementById('previousExpDetails').style.display = 'none';
+      document.querySelector('[name="expDescription"]').required = false;
+      document.querySelector('[name="expDescription"]').value = '';
+    });
+
+    // Handle form submission
+    const SCRIPT_URL = "https://script.google.com/macros/s/YOUR_SCRIPT_ID/exec"; // <-- Use your deployed Apps Script URL
+
+    document.getElementById("applicationForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const form = e.target;
+      const formData = new FormData(form);
+
+      const submitBtn = document.getElementById('submitBtn');
+      submitBtn.disabled = true;
+      submitBtn.innerText = 'Submitting...';
+
+      fetch(SCRIPT_URL, {
+        method: "POST",
+        body: formData
+      })
+      .then(r => r.json())
+      .then(response => {
+        if(response.success) {
+          document.getElementById("messageDiv").innerHTML =
+            '<div class="alert alert-success">Form submitted successfully!</div>';
+          form.reset();
+          document.getElementById('previousExpDetails').style.display = 'none';
+        } else {
+          document.getElementById("messageDiv").innerHTML =
+            '<div class="alert alert-danger">Submission failed: ' + (response.message || "Unknown error") + '</div>';
+        }
+        submitBtn.disabled = false;
+        submitBtn.innerText = 'Submit Application';
+      })
+      .catch(error => {
+        document.getElementById("messageDiv").innerHTML =
+          '<div class="alert alert-danger">Error: ' + error + '</div>';
+        submitBtn.disabled = false;
+        submitBtn.innerText = 'Submit Application';
+      });
+    });
+  </script>
+</body>
+</html>
+What you need to change:
+
+Replace YOUR_SCRIPT_ID in the SCRIPT_URL with your own Apps Script Web App deployment URL.
+
+This version will work with GitHub Pages.
+All your fields are present.
+On file upload, it will POST properly to Apps Script for Google Drive/Sheet storage as long as Apps Script code is set up for file receipt and processing.
+
+If you need further customization or run into integration errors, just let me know!
+
+index.html
+code.js
+
+
